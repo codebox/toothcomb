@@ -1,0 +1,7 @@
+# Extra dependencies for the video export tool (src/videoexport), run locally with
+# `make video-setup`. Kept out of requirements.docker.txt so the server images stay lean.
+-r requirements.txt
+playwright>=1.49
+segno>=1.6
+num2words>=0.5.13
+pillow>=11.0

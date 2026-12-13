@@ -135,6 +135,7 @@ export function buildMarginaliaView(): MarginaliaView {
         demoMode = data.demo;
 
         const items: ReconcileItem[] = [];
+        // Numbering mirrored in src/export/analysis_export.py:assign_refs, keep in step
         let refNum = 0;
 
         utterances.forEach(utt => {

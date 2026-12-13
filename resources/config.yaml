@@ -131,3 +131,40 @@ pipeline:
   analysis_workers: 1
   review_workers: 1
   fact_check_workers: 1
+
+# Video export tool (src/videoexport): `make video-prepare` and `make video-render`.
+# Not used by the server.
+video:
+  # Base URL of the Toothcomb instance hosting the analysis, used for the links and QR codes,
+  # e.g. https://toothcomb.codebox.net. Can also be given with --base-url.
+  base_url: ""
+  # Optional short link shown as text on the opening and closing cards instead of the long URL
+  short_link: ""
+  # prepare uses your Claude plan (llm.provider: subscription) and refuses to run on an API
+  # key unless this is true
+  allow_api: false
+  # Model that writes the headlines and summaries
+  summary_model: claude-sonnet-5-5
+  # Maximum lengths, in characters, of the LLM-written text shown on screen
+  headline_max_chars: 90
+  detail_max_chars: 400
+  finding_max_chars: 500
+  # How many times to ask the LLM again when a summary comes back too long
+  summary_attempts: 3
+  # Fraction of a part's words that must be found in the audio for the part to be placed
+  min_match_ratio: 0.5
+  # Seconds of video kept before the first and after the last placed part
+  trim_padding_seconds: 2.0
+  # How long a scoreboard counter stays highlighted after it goes up (seconds)
+  highlight_seconds: 1.5
+  # Opening card and ending findings stay up for a base time plus time per word
+  card_base_seconds: 6.0
+  card_seconds_per_word: 0.3
+  closing_seconds: 8.0
+  # Output frame rate and x264 quality (lower crf = sharper, larger files)
+  fps: 30
+  crf: 16
+  # x264 speed: slow for the final video, veryfast or ultrafast while trying things out
+  preset: slow
+  # Where prepare caches transcriptions and LLM responses
+  cache_dir: work/video-cache

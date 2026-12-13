@@ -1,0 +1,105 @@
+{
+ "text": "that attracts capital, invites investment, and rewards production. America is the place to do business.",
+ "tokens": [
+  {
+   "token": "that",
+   "start": 0.24,
+   "end": 0.32
+  },
+  {
+   "token": " att",
+   "start": 0.48,
+   "end": 0.56
+  },
+  {
+   "token": "rac",
+   "start": 0.56,
+   "end": 0.8
+  },
+  {
+   "token": "ts",
+   "start": 0.8,
+   "end": 1.04
+  },
+  {
+   "token": " cap",
+   "start": 1.04,
+   "end": 1.28
+  },
+  {
+   "token": "ital",
+   "start": 1.28,
+   "end": 1.6
+  },
+  {
+   "token": ",",
+   "start": 1.6,
+   "end": 1.6
+  },
+  {
+   "token": " inv",
+   "start": 1.84,
+   "end": 2.08
+  },
+  {
+   "token": "it",
+   "start": 2.08,
+   "end": 2.32
+  },
+  {
+   "token": "es",
+   "start": 2.32,
+   "end": 2.56
+  },
+  {
+   "token": " invest",
+   "start": 2.56,
+   "end": 2.88
+  },
+  {
+   "token": "ment",
+   "start": 2.88,
+   "end": 3.2
+  },
+  {
+   "token": ",",
+   "start": 3.2,
+   "end": 3.2
+  },
+  {
+   "token": " and",
+   "start": 3.52,
+   "end": 3.84
+  },
+  {
+   "token": " re",
+   "start": 3.84,
+   "end": 4.16
+  },
+  {
+   "token": "ward",
+   "start": 4.16,
+   "end": 4.48
+  },
+  {
+   "token": "s",
+   "start": 4.48,
+   "end": 4.8
+  },
+  {
+   "token": " produ",
+   "start": 4.8,
+   "end": 5.04
+  },
+  {
+   "token": "ction",
+   "start": 5.36,
+   "end": 5.68
+  },
+  {
+   "token": ".",
+   "start": 5.68,
+   "end": 5.68
+  }
+ ]
+}

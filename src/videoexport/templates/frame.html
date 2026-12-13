@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="{{ styles_css }}">
+<link rel="stylesheet" href="{{ video_css }}">
+<style>
+  /* The app's fonts.css loads from /fonts/, which doesn't resolve from a file:// page */
+  @font-face { font-family: 'Karla'; font-weight: 400; src: url({{ fonts }}/karla-400.ttf); }
+  @font-face { font-family: 'Karla'; font-weight: 500; src: url({{ fonts }}/karla-500.ttf); }
+  @font-face { font-family: 'Karla'; font-weight: 600; src: url({{ fonts }}/karla-600.ttf); }
+  @font-face { font-family: 'Karla'; font-weight: 700; src: url({{ fonts }}/karla-700.ttf); }
+  @font-face { font-family: 'Libre Baskerville'; font-weight: 400; src: url({{ fonts }}/libre-baskerville-400.ttf); }
+  @font-face { font-family: 'Libre Baskerville'; font-weight: 700; src: url({{ fonts }}/libre-baskerville-700.ttf); }
+  @font-face { font-family: 'Libre Baskerville'; font-style: italic; src: url({{ fonts }}/libre-baskerville-italic-400.ttf); }
+  :root {
+    --video-left: {{ layout.left }}px; --video-top: {{ layout.top }}px;
+    --video-width: {{ layout.width }}px; --video-height: {{ layout.height }}px;
+    --safe: {{ layout.safe }}px;
+  }
+</style>
+</head>
+<body class="mode-{{ state.mode }}">
+
+{% macro branding() %}
+<div class="branding">
+  <div class="branding-by">Analysed by</div>
+  <div class="branding-name">Toothcomb</div>
+  <div class="branding-url">codebox.net/toothcomb</div>
+</div>
+{% endmacro %}
+
+{% macro scan(link, caption, detail) %}
+<figure class="scan">
+  {{ qr(link) }}
+  <figcaption><b>{{ caption }}</b><span>{{ detail }}</span>{{ branding() }}</figcaption>
+</figure>
+{% endmacro %}
+
+{# The title of the speech, always on screen, above the QR code #}
+{% macro corner_title() %}
+<h2 class="corner-title fit" data-shrink="18" data-label="the title">{{ script.opening.title }}</h2>
+{% endmacro %}
+
+{% macro scoreboard(title=None) %}
+<section class="scoreboard">
+  {% if title %}<div class="eyebrow scoreboard-title">{{ title }}</div>{% endif %}
+  <div class="counters">
+    {% for c in counters %}
+    <div class="counter{% if c.highlighted %} highlighted{% endif %}" style="--kind: {{ c.colour }}">
+      <div class="counter-number">{{ c.count }}</div>
+      <div class="counter-label">{{ c.label }}</div>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+{% endmacro %}
+
+{% if state.mode == "main" %}
+  {# Cream everywhere except the hole the source video shows through #}
+  <div class="video-hole"></div>
+  <aside class="lside">
+    {{ corner_title() }}
+    {% if passage %}
+      {{ scan(passage.link, "Scan to read the full analysis of this passage", "sources, notes and every finding") }}
+    {% else %}
+      {{ scan(analysis_link, "Scan to read the full analysis", "every claim, with its sources") }}
+    {% endif %}
+  </aside>
+  {# What has been said so far, newest at the bottom; highlighted as in the web UI #}
+  <section class="transcript">
+    <p>{% for part in transcript %}{% if part.marked %}<span class="mark{% if part.active %} active{% endif %}" style="--rgb: {{ part.rgb }}">{{ part.text }}</span>{% for ref in part.refs %}<sup{% if part.active %} class="active"{% endif %}>{{ ref }}</sup>{% endfor %}{% else %}<span class="part{% if part.current %} current{% endif %}">{{ part.text }}</span>{% endif %}{% if part.current %}<span class="caret"></span>{% endif %} {% endfor %}</p>
+  </section>
+  <section class="margin">
+    {% if passage %}
+    <div class="eyebrow">{{ passage.time }} · What Toothcomb found</div>
+    <p class="verdict" style="--kind: {{ passage.colour }}">
+      {% if passage.label %}<span class="verdict-label">{{ passage.label }}</span> {% endif %}{{ passage.text }}
+    </p>
+    <div class="stack n{{ passage['items']|length }}" data-shrink="12">
+      {% for item in passage['items'] %}
+      <article class="card" style="--kind: {{ colour(item) }}">
+        <div class="card-kind"><span class="card-ref">{{ item.ref }}</span> {{ label(item) }}</div>
+        <p class="card-summary fit" data-label="the detail for #{{ item.ref }}">{{ item.summary }}</p>
+      </article>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="eyebrow">Fact-checked and analysed by Toothcomb</div>
+    <div class="waiting-meta">{{ meta }}</div>
+    <p class="waiting-note">What Toothcomb finds appears here, and is highlighted in the transcript, as each passage is said.</p>
+    {% endif %}
+  </section>
+  {{ scoreboard() }}
+
+{% elif state.mode == "ending" %}
+  <div class="backdrop"></div>
+  <section class="top">
+    <div class="said" data-shrink="20">
+      <div class="eyebrow">Review of the whole speech · finding {{ state.finding + 1 }} of {{ script.findings|length }}</div>
+      <div class="finding-kind" style="--kind: {{ finding.colour }}">{{ type_name(finding.type) }}: {{ finding.technique }}</div>
+      <p class="finding-summary fit" data-label="finding {{ state.finding + 1 }}">{{ finding.summary }}</p>
+    </div>
+  </section>
+  <aside class="side">
+    {{ corner_title() }}
+    {{ scan(analysis_link, "Scan to read the full analysis", "every claim, with its sources") }}
+  </aside>
+  {% if finding.passages %}
+  <section class="cards based n{{ finding.passages|length }}" data-shrink="14">
+    {% for time, quote, item in finding.passages %}
+    <article class="card" style="--kind: {{ colour(item) }}">
+      <div class="card-kind"><span class="card-time">at {{ time }}</span> {{ label(item) }}</div>
+      {% if quote %}<blockquote class="card-quote fit" data-label="the passage at {{ time }}">{{ quote }}</blockquote>
+      {% else %}<p class="card-summary fit" data-label="the detail for #{{ item.ref }}">{{ item.summary }}</p>{% endif %}
+    </article>
+    {% endfor %}
+  </section>
+  {% endif %}
+  {{ scoreboard() }}
+
+{% elif state.mode == "opening" %}
+  <div class="backdrop"></div>
+  <section class="opening">
+    <div class="opening-text">
+      <div class="eyebrow">Fact-checked and analysed by Toothcomb</div>
+      <h1 class="opening-title">{{ script.opening.title }}</h1>
+      <div class="opening-meta">{{ meta }}</div>
+      <p class="opening-background fit" data-label="the opening card's background">{{ script.opening.background }}</p>
+    </div>
+    <figure class="opening-link">
+      {{ qr(analysis_link) }}
+      <figcaption>Full analysis<br><span class="link-text">{{ link_text }}</span></figcaption>
+    </figure>
+  </section>
+  <div class="opening-branding">{{ branding() }}</div>
+
+{% else %}{# closing #}
+  <div class="backdrop"></div>
+  <section class="opening closing">
+    <div class="opening-text">
+      <div class="eyebrow">Read the full analysis, with every source</div>
+      <h1 class="opening-title">{{ script.opening.title }}</h1>
+      <div class="opening-meta link-text">{{ link_text }}</div>
+    </div>
+    <figure class="opening-link">{{ qr(analysis_link) }}</figure>
+  </section>
+  <div class="opening-branding">{{ branding() }}</div>
+  {{ scoreboard("Final totals") }}
+{% endif %}
+
+</body>
+</html>

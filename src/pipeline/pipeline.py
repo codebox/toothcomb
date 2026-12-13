@@ -3,8 +3,8 @@ import logging
 from config import Config
 from db.database import Database
 from factchecker.llm_fact_checker import LLMFactChecker
-from llm.claude_client import ClaudeClient
 from llm.claude_code_client import ClaudeCodeClient
+from llm.client_factory import build_claude_client, uses_claude_subscription
 from llm.llm_client import LLMClient
 from llm.rate_limit_tracker import RateLimitTracker
 from pipeline.update_service import UpdateService
@@ -92,18 +92,15 @@ class Pipeline:
 
     @staticmethod
     def _uses_claude_subscription(config: Config) -> bool:
-        return config.get("llm.provider", "api") == "subscription"
+        return uses_claude_subscription(config)
 
     @classmethod
     def _build_claude_client(cls, config: Config, model_config_key: str, max_tokens: int,
                               tools: list | None = None,
                               prompt_caching: bool = True,
                               rate_limit_tracker: RateLimitTracker | None = None) -> LLMClient:
-        model = config.get(model_config_key)
-        if cls._uses_claude_subscription(config):
-            return ClaudeCodeClient(config, model, rate_limit_tracker=rate_limit_tracker)
-        return ClaudeClient(config, model, max_tokens, tools=tools,
-                            prompt_caching=prompt_caching, rate_limit_tracker=rate_limit_tracker)
+        return build_claude_client(config, config.get(model_config_key), max_tokens, tools=tools,
+                                   prompt_caching=prompt_caching, rate_limit_tracker=rate_limit_tracker)
 
     @classmethod
     def _build_text_analyser(cls, config: Config, prompt_builder: PromptBuilder,

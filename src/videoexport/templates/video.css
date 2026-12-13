@@ -1,0 +1,239 @@
+/* Layout of the video overlay. Colours and fonts come from the app's own styles.css
+   (loaded first), so the video looks like Toothcomb and follows it when its styling changes.
+
+   1920x1080 frame. While the speech plays, the source video shows through a small transparent
+   hole top left (its place, --video-*, is set by the page from render/layout.py, which ffmpeg
+   uses too). The bottom --safe px are kept clear of text, as YouTube's controls cover them
+   when the video is paused. */
+
+:root {
+  --accent: #006BB7;            /* Codebox blue */
+  --margin: 48px;
+  --gap: 44px;
+  --side: 440px;                /* title, QR code and branding, top right at the end */
+  --top-height: 300px;          /* a finding of the review, at the end */
+  --scoreboard-height: 84px;
+}
+
+html, body {
+  margin: 0;
+  width: 1920px;
+  height: 1080px;
+  overflow: hidden;
+  background: transparent;      /* overrides the app's cream body, so the video can show through */
+  color: var(--ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+* { box-sizing: border-box; }
+p, h1, figure, blockquote { margin: 0; padding: 0; }
+body > * { position: absolute; }
+
+.backdrop { inset: 0; background: var(--cream); }
+.video-hole {
+  left: var(--video-left); top: var(--video-top); width: var(--video-width); height: var(--video-height);
+  box-shadow: 0 0 0 4000px var(--cream);     /* paints the whole frame but the hole */
+}
+
+.eyebrow {
+  font-weight: 700; font-size: 15px;
+  letter-spacing: var(--tracking-wide); text-transform: uppercase;
+  color: var(--ink-muted);
+}
+
+.fit { overflow: hidden; min-height: 0; }
+
+/* ── main: the transcript down the left, under the video ── */
+
+:root { --margin-left: 1128px; }     /* where the right-hand column of the passage's cards starts */
+
+.lside {
+  left: calc(var(--video-left) + var(--video-width) + 36px); top: var(--video-top);
+  right: calc(1920px - var(--margin-left) + 40px);
+  display: flex; flex-direction: column; gap: 22px;
+}
+
+.transcript {
+  left: var(--margin); right: calc(1920px - var(--margin-left) + 40px);
+  top: calc(var(--video-top) + var(--video-height) + 26px);
+  bottom: calc(var(--safe) + var(--scoreboard-height) + 26px);
+  overflow: hidden;
+  display: flex; flex-direction: column; justify-content: flex-end;    /* newest at the bottom */
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, black 28%);   /* older text fades out */
+  mask-image: linear-gradient(to bottom, transparent 0, black 28%);
+}
+.transcript p { font-family: var(--font-serif); font-size: 32px; line-height: 1.6; color: var(--ink-faded); }
+.transcript .current { color: var(--ink); }
+.transcript sup {
+  font-family: var(--font-sans); font-weight: 700; font-size: 0.45em; vertical-align: super;
+  margin-left: 3px; color: var(--ink-muted);
+}
+.transcript sup.active { color: var(--ink); }
+.caret {
+  display: inline-block; width: 3px; height: 0.9em; margin-left: 6px; vertical-align: -0.1em;
+  background: var(--accent);
+}
+
+/* The web UI's highlighter (styles.css .anno-mark): wobbly edges from its mask, one stroke per line.
+   As there, the passage in focus is drawn bolder and the others fade back. */
+.mark {
+  padding: 3px 3px 5px 2px; margin: -3px -3px -5px -2px;
+  -webkit-box-decoration-break: clone; box-decoration-break: clone;
+  background-color: rgba(var(--rgb), 0.12); opacity: 0.6;
+  -webkit-mask-image: var(--anno-mask); mask-image: var(--anno-mask);
+  -webkit-mask-size: 100% 100%; mask-size: 100% 100%;
+  -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
+}
+.mark.active { background-color: rgba(var(--rgb), 0.3); opacity: 1; color: var(--ink); }
+
+/* ── main: the passage's verdict and cards down the right, like the web UI's margin notes ── */
+
+.margin {
+  left: var(--margin-left); right: var(--margin); top: var(--video-top);
+  bottom: calc(var(--safe) + var(--scoreboard-height) + 26px);
+  display: flex; flex-direction: column; gap: 14px;
+}
+.margin > * { flex: none; }
+.verdict { font-family: var(--font-serif); font-size: 28px; line-height: 1.3; border-left: 6px solid var(--kind); padding: 2px 0 4px 18px; }
+.verdict-label {
+  font-family: var(--font-sans); font-weight: 700; font-size: 20px;
+  letter-spacing: var(--tracking-wide); color: var(--kind); margin-right: 0.3em;
+}
+
+.stack {
+  flex: 1 1 0 !important; min-height: 0; margin-top: 4px;
+  display: flex; flex-direction: column; gap: 10px;
+  /* the largest the text starts at; it is made smaller until every card's text fits */
+  font-size: 22px;
+}
+.stack.n1, .stack.n2 { font-size: 26px; }
+.stack.n4 { font-size: 20px; }
+.stack.n5, .stack.n6 { font-size: 18px; }
+.stack .card { flex: 0 1 auto; padding: 0.6em 0.9em; }
+
+.waiting-meta { font-size: 24px; font-weight: 600; color: var(--ink-light); margin-top: 8px; }
+.waiting-note {
+  margin-top: 24px; padding: 28px; border: 2px dashed var(--rule-light);
+  font-family: var(--font-serif); font-style: italic; font-size: 24px; line-height: 1.45; color: var(--ink-muted);
+}
+
+/* ── ending: a finding of the whole-speech review across the top ── */
+
+.top {
+  left: var(--margin); top: var(--video-top);
+  right: calc(var(--margin) + var(--side) + var(--gap)); height: var(--top-height);
+}
+.said {
+  height: 100%; font-size: 38px;   /* everything below is sized from this, so it shrinks as one */
+  display: flex; flex-direction: column; overflow: hidden;
+}
+.said .eyebrow { flex: none; }
+
+/* ── branding and QR code ── */
+
+.side {
+  right: var(--margin); top: var(--video-top); width: var(--side);
+  display: flex; flex-direction: column; gap: 28px;
+}
+.branding-by { font-size: 12px; font-weight: 700; letter-spacing: var(--tracking-wide); text-transform: uppercase; color: var(--ink-muted); }
+.branding-name { font-family: var(--font-serif); font-weight: 700; font-size: 30px; line-height: 1.15; }
+.branding-url { font-size: 15px; font-weight: 600; color: var(--accent); }
+
+.corner-title {
+  margin: 0; font-family: var(--font-serif); font-weight: 700; font-size: 28px; line-height: 1.22;
+  max-height: 72px;     /* two lines; a longer title is drawn smaller */
+}
+
+.scan { display: flex; gap: 18px; align-items: center; }
+.scan figcaption .branding { margin-top: 14px; }
+.scan svg { width: 130px; height: 130px; flex: none; display: block; }
+.scan b { display: block; font-weight: 700; font-size: 18px; line-height: 1.25; }
+.scan span { display: block; font-size: 15px; color: var(--ink-muted); margin-top: 4px; }
+
+/* ── cards: in a row under a finding at the end ── */
+
+.cards {
+  left: var(--margin); right: var(--margin);
+  top: calc(var(--video-top) + var(--top-height) + 30px);
+  bottom: calc(var(--safe) + var(--scoreboard-height) + 26px);
+  display: grid; gap: 14px; grid-auto-flow: column; grid-auto-columns: 1fr; grid-auto-rows: minmax(0, 1fr);
+  /* the largest the text starts at; it is made smaller until every card's text fits */
+  font-size: 26px;
+}
+.cards.n1, .cards.n2 { font-size: 32px; }
+.cards.n3 { font-size: 29px; }
+.cards.n5, .cards.n6 { font-size: 24px; }
+/* more than six: two rows */
+.cards.n7, .cards.n8, .cards.n9, .cards.n10, .cards.n11, .cards.n12 {
+  grid-auto-flow: row; grid-template-columns: repeat(6, 1fr); font-size: 18px;
+}
+
+.card {
+  min-height: 0; display: flex; flex-direction: column;
+  border-left: 6px solid var(--kind); background: rgba(255, 255, 255, 0.45);
+  padding: 0.9em 1.1em;
+}
+.card-kind {
+  flex: none; font-weight: 700; font-size: clamp(15px, 0.7em, 20px);
+  letter-spacing: var(--tracking-wide); text-transform: uppercase; color: var(--kind);
+}
+.card-ref {     /* the number the transcript shows after the passage, as in the web UI */
+  display: inline-block; min-width: 1.9em; padding: 1px 0.45em; margin-right: 0.4em; border-radius: 1em;
+  background: var(--ink); color: var(--cream); text-align: center; letter-spacing: 0;
+}
+.card-time { margin-right: 0.3em; }
+.card-time { color: var(--accent); }
+.card-summary { flex: 1; margin-top: 0.5em; font-family: var(--font-serif); font-size: 1em; line-height: 1.45; }
+.card-quote { flex: 1; margin-top: 0.6em; font-family: var(--font-serif); font-style: italic; font-size: 1em; line-height: 1.45; }
+.card-quote::before { content: '\201C'; }
+.card-quote::after { content: '\201D'; }
+
+
+/* ending: the passages a finding rests on, under it */
+.cards.based { top: calc(var(--video-top) + var(--top-height) + 60px); font-size: 28px; }
+.cards.based::before {
+  content: 'Based on what was said'; position: absolute; top: -32px;
+  font-weight: 700; font-size: 15px; letter-spacing: var(--tracking-wide); text-transform: uppercase;
+  color: var(--ink-muted);
+}
+
+.finding-kind { flex: none; margin-top: 14px; font-weight: 700; font-size: 0.8em; color: var(--kind); }
+.finding-summary { margin-top: 0.4em; font-family: var(--font-serif); font-size: 1em; line-height: 1.4; }
+
+/* ── scoreboard, along the bottom ── */
+
+.scoreboard {
+  left: var(--margin); right: var(--margin);
+  bottom: calc(var(--safe) + 8px); height: var(--scoreboard-height);
+  border-top: 1px solid var(--rule); padding-top: 12px;
+}
+.counters { display: grid; grid-template-columns: repeat(9, 1fr); gap: 8px; }
+.counter { padding: 2px 10px 4px; border-radius: var(--radius-md, 6px); }
+.counter-number { font-weight: 700; font-size: 34px; line-height: 1.1; color: var(--kind); }
+.counter-label {
+  font-weight: 700; font-size: 13px; letter-spacing: var(--tracking-tight); text-transform: uppercase;
+  color: var(--ink-light);
+}
+.counter.highlighted { background: var(--kind); }
+.counter.highlighted .counter-number,
+.counter.highlighted .counter-label { color: var(--cream); }
+.scoreboard-title { position: absolute; top: -34px; }
+
+/* ── opening and closing cards ── */
+
+.opening {
+  left: 120px; right: 120px; top: 96px; bottom: calc(var(--safe) + 24px);
+  display: flex; gap: 96px;
+}
+.opening.closing { bottom: calc(var(--safe) + var(--scoreboard-height) + 90px); }
+.opening-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 22px; }
+.opening-title { font-family: var(--font-serif); font-weight: 700; font-size: 64px; line-height: 1.15; }
+.opening-meta { font-size: 26px; font-weight: 600; color: var(--ink-light); }
+.opening-background { font-family: var(--font-serif); font-size: 26px; line-height: 1.55; flex: 1; }
+.opening-link { flex: none; width: 300px; text-align: center; padding-top: 12px; }
+.opening-link svg { width: 300px; height: 300px; display: block; }
+.opening-link figcaption { margin-top: 10px; font-weight: 700; font-size: 20px; }
+.link-text { color: var(--accent); font-weight: 700; word-break: break-all; }
+.opening-branding { right: 120px; bottom: calc(var(--safe) + 24px); text-align: right; }
+.mode-closing .opening-branding { top: 36px; bottom: auto; right: var(--margin); }
